@@ -4,6 +4,8 @@ import dbConnect from "@/lib/dbConnect"
 import User from "@/models/User"
 import bcrypt from 'bcryptjs'
 
+const useSecureCookies = process.env.NEXTAUTH_URL.startsWith("https://");
+
 export const authOptions = {
   providers: [
     CredentialsProvider({
@@ -14,18 +16,10 @@ export const authOptions = {
       },
       async authorize(credentials) {
         await dbConnect()
-
         const user = await User.findOne({ email: credentials.email })
-        if (!user) {
-          throw new Error("No user found with this email.")
-        }
-
+        if (!user) { throw new Error("No user found with this email.") }
         const isValid = await bcrypt.compare(credentials.password, user.password)
-        if (!isValid) {
-          throw new Error("Incorrect password.")
-        }
-
-        // Return object yang akan di-encode di JWT
+        if (!isValid) { throw new Error("Incorrect password.") }
         return { 
           id: user._id, 
           name: user.name, 
@@ -36,6 +30,20 @@ export const authOptions = {
       }
     })
   ],
+
+  cookies: {
+    sessionToken: {
+      name: `${useSecureCookies ? '__Secure-' : ''}next-auth.session-token`,
+      options: {
+        httpOnly: true,
+        sameSite: 'lax',
+        path: '/',
+        secure: useSecureCookies,
+        domain: useSecureCookies ? 'golaris-pos.vercel.app' : undefined 
+      }
+    }
+  },
+
   session: {
     strategy: "jwt",
   },
@@ -58,7 +66,7 @@ export const authOptions = {
     }
   },
   pages: {
-    signIn: '/login', 
+    signIn: '/login',
   },
   secret: process.env.NEXTAUTH_SECRET,
 }

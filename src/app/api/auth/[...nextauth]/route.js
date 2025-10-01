@@ -41,7 +41,6 @@ export const authOptions = {
   },
   callbacks: {
     async jwt({ token, user }) {
-      // Saat login, tambahkan role dan id ke token
       if (user) {
         token.id = user.id;
         token.role = user.role;
@@ -50,7 +49,6 @@ export const authOptions = {
       return token
     },
     async session({ session, token }) {
-      // Kirim properti dari token ke session client-side
       if (session.user) {
         session.user.id = token.id;
         session.user.role = token.role;
@@ -60,7 +58,7 @@ export const authOptions = {
     }
   },
   pages: {
-    signIn: '/login', // Arahkan ke halaman login kustom
+    signIn: '/login', 
   },
   secret: process.env.NEXTAUTH_SECRET,
 }

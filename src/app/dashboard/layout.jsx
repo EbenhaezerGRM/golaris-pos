@@ -65,7 +65,6 @@ export default function DashboardLayout({ children }) {
         </div>
       </div>
       <div className="flex flex-col">
-        {/* Ini adalah tempat di mana konten halaman (children) akan ditampilkan */}
         <main className="flex flex-1 flex-col bg-muted/40">
           {children}
         </main>

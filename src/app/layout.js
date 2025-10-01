@@ -1,7 +1,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Providers } from "./providers";
-import { Toaster } from "@/components/ui/sonner"; // <-- 1. IMPORT Toaster dari sonner
+import { Toaster } from "@/components/ui/sonner"; 
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -17,7 +17,7 @@ export default function RootLayout({ children }) {
         <Providers>
           {children}
         </Providers>
-        <Toaster richColors /> {/* <-- 2. TAMBAHKAN Toaster di sini */}
+        <Toaster richColors />
       </body>
     </html>
   );

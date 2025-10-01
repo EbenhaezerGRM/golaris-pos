@@ -1,10 +1,9 @@
 'use client';
 
+import Image from 'next/image';
 import { useState, useEffect, useMemo } from 'react';
-import { Search, ShoppingCart, Plus, Minus, CreditCard } from 'lucide-react';
+import { Search, ShoppingCart, Plus, Minus, CreditCard, Image as ImageIcon } from 'lucide-react';
 import { toast } from "sonner";
-
-// Import semua komponen UI yang dibutuhkan dari Shadcn
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,7 +14,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
 
-// Helper untuk format Rupiah
 const formatCurrency = (amount) => {
     return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(amount);
 }
@@ -23,27 +21,24 @@ const formatCurrency = (amount) => {
 const bankList = ["BCA", "Mandiri", "BNI", "BRI", "CIMB Niaga", "Lainnya"];
 
 export default function CashierPage() {
-    // State Aplikasi Inti
+
     const [products, setProducts] = useState([]);
     const [cart, setCart] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [loadingProducts, setLoadingProducts] = useState(true);
     const [isProcessing, setIsProcessing] = useState(false);
-    
-    // State Baru untuk Pembayaran
     const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
     const [paymentMethod, setPaymentMethod] = useState('cash');
     const [cashReceived, setCashReceived] = useState('');
     const [selectedBank, setSelectedBank] = useState('');
     const [cardNumber, setCardNumber] = useState('');
     
-    // Fetch produk saat komponen dimuat
     useEffect(() => {
         const fetchProducts = async () => {
             setLoadingProducts(true);
             try {
                 const res = await fetch('/api/products');
-                if (!res.ok) throw new Error("Gagal memuat produk");
+                if (!res.ok) throw new Error("Gagal memuat produk dari server.");
                 setProducts(await res.json());
             } catch (error) {
                 toast.error("Error Memuat Produk", { description: error.message });
@@ -54,7 +49,6 @@ export default function CashierPage() {
         fetchProducts();
     }, []);
     
-    // Kalkulasi Memoized
     const filteredProducts = useMemo(() => products.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase())), [products, searchTerm]);
     const total = useMemo(() => cart.reduce((acc, item) => acc + (item.price * item.quantity), 0), [cart]);
     const change = useMemo(() => {
@@ -65,7 +59,6 @@ export default function CashierPage() {
         return 0;
     }, [cashReceived, total]);
 
-    // Fungsi-fungsi untuk manipulasi cart
     const addToCart = (product) => {
         setCart(prevCart => {
             const existingItem = prevCart.find(item => item._id === product._id);
@@ -86,7 +79,6 @@ export default function CashierPage() {
         });
     };
 
-    // Fungsi untuk membuka dialog pembayaran
     const openPaymentDialog = () => {
         if (cart.length === 0) {
             toast.warning('Keranjang Kosong', { description: 'Tambahkan produk sebelum melakukan pembayaran.' });
@@ -95,11 +87,10 @@ export default function CashierPage() {
         setIsPaymentDialogOpen(true);
     };
 
-    // Fungsi Checkout yang diperbarui
     const handleCheckout = async () => {
         setIsProcessing(true);
         let paymentDetails = {};
-        
+
         if (paymentMethod === 'cash') {
             if (!cashReceived || parseFloat(cashReceived) < total) {
                 toast.error("Pembayaran Gagal", { description: "Uang tunai yang diterima kurang dari total belanja." });
@@ -107,12 +98,13 @@ export default function CashierPage() {
                 return;
             }
             paymentDetails = { cashReceived: parseFloat(cashReceived), change };
-        } else { // 'card'
+        } else { 
             if (!selectedBank || !cardNumber) {
                 toast.error("Pembayaran Gagal", { description: "Harap pilih bank dan isi nomor kartu." });
                 setIsProcessing(false);
                 return;
             }
+
             paymentDetails = { bankName: selectedBank, cardNumberLast4: cardNumber.slice(-4) };
         }
 
@@ -131,7 +123,6 @@ export default function CashierPage() {
             toast.success("Transaksi Berhasil!", { description: paymentMethod === 'cash' ? `Kembalian: ${formatCurrency(change)}` : "Pembayaran kartu diterima." });
             setCart([]);
             setIsPaymentDialogOpen(false);
-            // Reset state pembayaran
             setCashReceived('');
             setSelectedBank('');
             setCardNumber('');
@@ -147,8 +138,6 @@ export default function CashierPage() {
             <div className="h-screen bg-gray-50 flex flex-col">
                 <header className="p-4 border-b bg-white text-xl font-bold">GoLaris Cashier</header>
                 <div className="flex-1 grid md:grid-cols-3 gap-4 p-4 overflow-hidden">
-                    
-                    {/* Kolom Kiri: Daftar Produk */}
                     <div className="md:col-span-2 flex flex-col h-full">
                         <Card className="flex-1 flex flex-col overflow-hidden">
                             <CardHeader>
@@ -166,24 +155,39 @@ export default function CashierPage() {
                             <CardContent className="flex-1 overflow-hidden p-0">
                                 <ScrollArea className="h-full">
                                     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 p-4">
-                                        {loadingProducts ? <p className="col-span-full text-center">Memuat produk...</p> : 
+                                        {loadingProducts ? (
+                                            <p className="col-span-full text-center text-muted-foreground">Memuat produk...</p>
+                                        ) : (
                                             filteredProducts.map(product => (
-                                                <Card key={product._id} className="cursor-pointer hover:shadow-lg transition-shadow" onClick={() => addToCart(product)}>
-                                                    <CardContent className="p-4 flex flex-col items-center justify-center text-center">
-                                                        <div className="font-semibold">{product.name}</div>
-                                                        <div className="text-sm text-muted-foreground">{formatCurrency(product.price)}</div>
+                                                <Card key={product._id} className="cursor-pointer hover:shadow-lg transition-shadow flex flex-col" onClick={() => addToCart(product)}>
+                                                    <CardContent className="p-2 flex-1 flex flex-col items-center justify-center text-center">
+                                                        <div className="relative w-full aspect-square mb-2">
+                                                            {product.imageUrl ? (
+                                                                <img
+                                                                    src={product.imageUrl}
+                                                                    alt={product.name}
+                                                                    // fill
+                                                                    className="rounded-md object-cover"
+                                                                    sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
+                                                                />
+                                                            ) : (
+                                                                <div className="w-full h-full bg-muted flex items-center justify-center rounded-md">
+                                                                    <ImageIcon className="h-8 w-8 text-gray-400" />
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="font-semibold text-sm leading-tight">{product.name}</div>
+                                                        <div className="text-xs text-muted-foreground">{formatCurrency(product.price)}</div>
                                                         <div className="text-xs text-gray-400">Stok: {product.stock}</div>
                                                     </CardContent>
                                                 </Card>
                                             ))
-                                        }
+                                        )}
                                     </div>
                                 </ScrollArea>
                             </CardContent>
                         </Card>
                     </div>
-
-                    {/* Kolom Kanan: Keranjang Belanja */}
                     <div className="md:col-span-1 flex flex-col h-full">
                         <Card className="flex-1 flex flex-col">
                             <CardHeader>
@@ -234,8 +238,6 @@ export default function CashierPage() {
                     </div>
                 </div>
             </div>
-
-            {/* DIALOG PEMBAYARAN */}
             <Dialog open={isPaymentDialogOpen} onOpenChange={setIsPaymentDialogOpen}>
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>

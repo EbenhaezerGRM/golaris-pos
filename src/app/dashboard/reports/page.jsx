@@ -33,7 +33,6 @@ const formatDate = (dateString) => {
 export default function ReportsPage() {
     const { data: session } = useSession();
     
-    // State
     const [reportData, setReportData] = useState({ salesData: [], totalSales: 0, totalTransactions: 0 });
     const [period, setPeriod] = useState('daily');
     const [loading, setLoading] = useState(true);
@@ -57,8 +56,6 @@ export default function ReportsPage() {
     }, [period, session]);
 
     const handleDownload = () => {
-        // Kita cukup mengarahkan browser ke URL API, 
-        // browser akan otomatis menangani unduhan karena header yang kita set di backend.
         window.location.href = `/api/reports/download?period=${period}`;
     };
 

@@ -4,9 +4,8 @@ import { authOptions } from "../../auth/[...nextauth]/route";
 import dbConnect from '@/lib/dbConnect';
 import Transaction from '@/models/Transaction';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
-import Papa from 'papaparse'; // Import papaparse
+import Papa from 'papaparse'; 
 
-// Fungsi untuk format tanggal menjadi YYYY-MM-DD HH:MM:SS
 const formatDate = (dateString) => {
     const date = new Date(dateString);
     return date.toLocaleString('id-ID', {
@@ -22,7 +21,6 @@ export async function GET(request) {
         return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    // Mengambil parameter periode dari URL (daily, weekly, monthly)
     const { searchParams } = new URL(request.url);
     const period = searchParams.get('period') || 'daily';
 
@@ -43,13 +41,11 @@ export async function GET(request) {
     await dbConnect();
 
     try {
-        // 1. Ambil data transaksi dari database seperti biasa
         const salesData = await Transaction.find({
             ownerId: session.user.id,
             createdAt: { $gte: startDate, $lte: endDate }
         }).sort({ createdAt: -1 });
 
-        // 2. Siapkan data untuk CSV
         const csvData = salesData.map(trx => ({
             "Tanggal Transaksi": formatDate(trx.createdAt),
             "ID Transaksi": trx._id.toString(),
@@ -59,15 +55,12 @@ export async function GET(request) {
             "ID Kasir": trx.cashierId.toString(),
         }));
 
-        // 3. Ubah data JSON ke string CSV menggunakan PapaParse
         const csvString = Papa.unparse(csvData);
 
-        // 4. Siapkan Headers untuk memberitahu browser agar mengunduh file
         const headers = new Headers();
         headers.set('Content-Type', 'text/csv');
         headers.set('Content-Disposition', `attachment; filename="laporan-penjualan-${period}-${now.toISOString().split('T')[0]}.csv"`);
 
-        // 5. Kembalikan respons dengan string CSV dan headers
         return new NextResponse(csvString, { status: 200, headers });
 
     } catch (error) {

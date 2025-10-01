@@ -10,12 +10,12 @@ const TransactionSchema = new Schema({
     }
   ],
   totalAmount: { type: Number, required: true },
-  paymentMethod: { type: String, required: true, enum: ['cash', 'card'] }, // Sekarang wajib diisi
+  paymentMethod: { type: String, required: true, enum: ['cash', 'card'] }, 
   paymentDetails: {
     cashReceived: { type: Number },
     change: { type: Number },
     bankName: { type: String },
-    cardNumberLast4: { type: String }, // Hanya simpan 4 digit terakhir
+    cardNumberLast4: { type: String }, 
   },
   cashierId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
   ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true }

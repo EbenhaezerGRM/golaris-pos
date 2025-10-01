@@ -5,7 +5,8 @@ const ProductSchema = new Schema({
   price: { type: Number, required: true, default: 0 },
   stock: { type: Number, required: true, default: 0 },
   sku: { type: String, unique: true },
-  ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true } // Siapa pemilik produk ini
+  imageUrl: { type: String },
+  ownerId: { type: Schema.Types.ObjectId, ref: 'User', required: true } 
 }, { timestamps: true });
 
 export default models.Product || model('Product', ProductSchema);

@@ -1,18 +1,18 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from "next-auth/next"; // <-- Baris ini
-import { authOptions } from "../../auth/[...nextauth]/route"; // <-- dan baris ini ditambahkan
+import { getServerSession } from "next-auth/next"; 
+import { authOptions } from "../../auth/[...nextauth]/route"; 
 import dbConnect from '@/lib/dbConnect';
 import Transaction from '@/models/Transaction';
 import { startOfDay, endOfDay, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from 'date-fns';
 
 export async function GET(request) {
-    const session = await getServerSession(authOptions); // <-- Sekarang ini akan berfungsi
+    const session = await getServerSession(authOptions); 
     if (!session) {
         return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
     
     const { searchParams } = new URL(request.url);
-    const period = searchParams.get('period') || 'daily'; // 'daily', 'weekly', 'monthly'
+    const period = searchParams.get('period') || 'daily'; 
 
     let startDate, endDate;
     const now = new Date();
@@ -36,7 +36,6 @@ export async function GET(request) {
             createdAt: { $gte: startDate, $lte: endDate }
         }).sort({ createdAt: -1 });
 
-        // Anda bisa melakukan agregasi lebih lanjut di sini
         const totalSales = salesData.reduce((acc, curr) => acc + curr.totalAmount, 0);
         const totalTransactions = salesData.length;
 

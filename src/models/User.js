@@ -13,7 +13,6 @@ const UserSchema = new Schema({
   }
 }, { timestamps: true });
 
-// Hash password sebelum menyimpan
 UserSchema.pre('save', async function(next) {
   if (!this.isModified('password')) {
     return next();
